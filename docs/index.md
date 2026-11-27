@@ -2,12 +2,10 @@
 
 # Integraciones SOMA
 
-**Tus datos llegan a SOMA solos, cada semana, y llegan bien.**
+Cómo llegan a SOMA, de forma automática, los datos de una empresa: los grupos de la API, las
+formas de conectarse, qué datos viajan y qué controles se les aplican. El detalle de cada ruta,
+campo y código está en la [guía técnica v1](guia/v1.md).
 { .lead }
-
-Un conector hecho para tu empresa lee tus sistemas y le entrega a SOMA ventas, inventario y
-órdenes. Tu equipo deja de preparar archivos, y el plan de cada semana se calcula con los datos
-de esa semana.
 
 !!! info "Estado"
     El envío de ventas, inventario, órdenes de producción y órdenes de compra funciona de punta a
@@ -32,14 +30,6 @@ ambiente de pruebas y las mismas reglas de versión.
     un endpoint de tu sistema que recibe la orden, o una consulta de tu sistema a SOMA que la
     recoge. Cada orden lleva una referencia de SOMA (`soma_ref`), que vuelve con las órdenes en
     tránsito del grupo 1 para que no se cuente dos veces.
-
-## Qué gana tu empresa
-
-| | |
-|---|---|
-| **Sin archivos que preparar** | Nadie arma ni envía planillas. La carga corre sola, con la frecuencia que se acuerde. |
-| **Plan con datos al día** | Pronóstico y reposición se calculan sobre la última semana cerrada, no sobre la planilla del mes pasado. |
-| **Errores visibles a tiempo** | Lo que no cuadra se detecta al llegar y se muestra a tu equipo antes de que entre al plan. |
 
 ## Formas de conectarse
 
@@ -100,25 +90,35 @@ Solo lo que la planificación necesita:
 No viajan órdenes en borrador o anuladas, ni datos personales: si se envía el cliente, es el
 código y el nombre de la empresa o comercio al que vendes. Los valores van en dólares y sin IVA.
 
-## Calidad de datos
+## Calidad de datos { #calidad }
 
-Un dato malo no detiene la carga, y un dato dudoso no llega al plan sin que alguien lo vea.
+SOMA valida cada lote antes de aplicarlo. Una línea con error se aparta y el resto del lote
+entra; un problema del lote completo lo **rechaza** (SOMA conserva los datos anteriores) o lo
+**retiene** hasta que una persona de la empresa lo revise y lo libere o lo descarte. Estados y
+reglas: [Validación y estados](guia/v1.md#validacion-y-estados).
 
-- **Lo malo se aparta, lo demás entra.** Una línea con un error queda apartada con su motivo.
-  Si son demasiadas, SOMA rechaza el envío completo y conserva los datos anteriores.
-- **Nada se borra por accidente.** Si un envío quitaría más datos de lo normal, por ejemplo
-  porque el conector no pudo leer todo, queda retenido para revisión.
-- **Ubicaciones y productos nuevos, a la vista.** Un producto nuevo entra y espera su ficha. Una
-  ubicación nueva detiene la planificación hasta que tu equipo la defina, para que el plan no
-  salga corto.
-- **El primer envío se compara.** Si tu empresa ya cargaba datos por archivo, el primer envío
-  automático espera a que tu equipo compare las cifras y lo apruebe.
-- **Solo datos al día.** El conector comprueba que tu sistema ya tiene el período completo antes de
-  enviarlo. Una semana a medias no se confunde con una semana sin ventas.
-- **Si llega mucho menos de lo normal, se detiene.** Un envío con una fracción de la venta
-  esperada queda retenido para revisión.
-- **Cada ubicación, con su fecha.** SOMA muestra hasta cuándo tiene datos de cada ubicación y
-  avisa la que se atrasa.
+| Control | Qué hace SOMA | Código | Detalle |
+|---|---|---|---|
+| Línea con un error (fecha inválida, cantidad negativa, unidad sin conversión, campo desconocido) | La aparta en cuarentena con su motivo; el resto entra | Uno por motivo | [Errores de línea](errores.md#errores-de-linea-cuarentena) |
+| Cuarentena por encima del 1% del lote | Rechaza el lote | `batch_quarantine_exceeded` | [Errores de lote](errores.md#errores-de-lote) |
+| Llegaron más o menos líneas de las declaradas, en total o por ubicación | Rechaza el lote | `batch_count_mismatch` | [Abrir el lote](guia/v1.md#1-abrir-el-lote) |
+| Una línea fuera del rango de fechas o de las ubicaciones declaradas | Rechaza el lote | `batch_scope_violation` | [Alcance y completitud](guia/v1.md#alcance-y-completitud) |
+| Una ubicación declarada sin líneas de inventario u órdenes | Rechaza el lote, salvo que venga en `empty_locations` | `location_declared_without_lines` | [Alcance y completitud](guia/v1.md#alcance-y-completitud) |
+| Un lote extraído antes que el último aplicado | Rechaza el lote | `batch_stale` | [Errores de lote](errores.md#errores-de-lote) |
+| El lote borraría más del 2% de las filas o del 0,5% del valor de su alcance | Lo retiene con el detalle de lo que borraría | `deletion_guard_tripped` | [Validación y estados](guia/v1.md#validacion-y-estados) |
+| Una semana de ventas trae menos del 15% de lo esperado | Lo retiene | `volume_anomaly` | [Validación y estados](guia/v1.md#validacion-y-estados) |
+| El primer lote de la API sobre datos cargados por archivo | Lo retiene para comparar las cifras | `first_batch_review` | [Alcance y completitud](guia/v1.md#alcance-y-completitud) |
+| Una ubicación que SOMA no conoce | Lo retiene; no corre ningún plan de la empresa hasta definirla | `unknown_location` | [Errores de lote](errores.md#errores-de-lote) |
+| Un producto que SOMA no conoce | La línea entra y se informa | `unmatched.skus` | [Validación y estados](guia/v1.md#validacion-y-estados) |
+| La misma orden dos veces en un lote | La segunda va a cuarentena | `duplicate_key` | [Grano](guia/v1.md#grano-cuando-dos-lineas-son-la-misma) |
+| Un envío repetido por un reintento | No duplica nada | — | [Reintentos](guia/v1.md#reintentos) |
+| Una ubicación que dejó de enviar | La marca atrasada por fuente y ubicación | `late`, `stale`, `missing` | [Frescura de los datos](guia/v1.md#frescura-de-los-datos-v1data-health) |
+
+Los valores (1%, 2%, 0,5%, 15%) son los iniciales y se ajustan por empresa.
+
+**Lo que SOMA no puede comprobar** lo comprueba el conector antes de enviar: que leyó la fuente
+completa y que la fuente ya tiene el período al día. Dentro del alcance declarado, lo que no
+viene cuenta como cero. Ver [Alcance y completitud](guia/v1.md#alcance-y-completitud).
 
 ## Puesta en marcha
 

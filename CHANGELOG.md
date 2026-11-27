@@ -11,6 +11,12 @@ mismas notas.
 
 ## v1.0.0-draft · 2026-11-27
 
+**Portada sin texto comercial** · solo documentación
+
+- Se quitan el subtítulo comercial y la sección "Qué gana tu empresa".
+- "Calidad de datos" pasa a una tabla con cada control, lo que hace SOMA, su código y el enlace a
+  la sección de la guía donde se especifica.
+
 **Grupos de API** · solo documentación
 
 - La portada muestra los tres grupos de la API: datos operacionales (en pruebas), datos maestros
