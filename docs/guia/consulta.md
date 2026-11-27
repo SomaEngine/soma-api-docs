@@ -180,6 +180,9 @@ y SOMA la convierte.
   fecha y la factura de la venta original.
 - Valores en dólares y sin IVA, siempre con la misma base (bruto o neto de descuentos).
 - Cantidad en la unidad base y, si se lleva, también en la [unidad secundaria](v1.md#unidad-secundaria).
+- El cliente y el vendedor de cada línea (`customer_code`, `customer_name`, `seller_code`,
+  `seller_name`) si tu sistema los tiene, aunque tu empresa todavía no planifique por cliente.
+  Ver [ventas por cliente](v1.md#ventas-por-cliente).
 
 **Inventario**
 

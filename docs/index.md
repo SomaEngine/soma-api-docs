@@ -20,8 +20,8 @@ ambiente de pruebas y las mismas reglas de versión.
 
 | Grupo | Qué hace | Sentido | Estado |
 |---|---|---|---|
-| **1. Datos operacionales** | Ventas, inventario, órdenes de compra en tránsito y órdenes de producción en curso. Es lo que alimenta el plan de cada semana. [Guía técnica](guia/v1.md) | Tu sistema → SOMA | <span class="st ok">En pruebas</span> |
-| **2. Datos maestros** | Productos, fichas por ubicación (costos, precios, tiempos de entrega), unidades, clientes y proveedores. Se actualizan con cada consulta semanal o cuando tu equipo lo pida, y un producto nuevo llega con su ficha sin esperar una planilla | Tu sistema → SOMA | <span class="st next">En construcción</span> |
+| **1. Datos operacionales** | Ventas (con su cliente y vendedor, en empresas que planifican por cliente), inventario, órdenes de compra en tránsito y órdenes de producción en curso. Es lo que alimenta el plan de cada semana. [Guía técnica](guia/v1.md) | Tu sistema → SOMA | <span class="st ok">En pruebas</span> |
+| **2. Datos maestros** | Productos, fichas por ubicación (costos, precios, tiempos de entrega), unidades, proveedores y clientes (almacén que los atiende, grupo, segmento, región). Se actualizan con cada consulta semanal o cuando tu equipo lo pida, y un producto nuevo llega con su ficha sin esperar una planilla | Tu sistema → SOMA | <span class="st next">En construcción</span> |
 | **3. Órdenes sugeridas y aprobadas** | Las órdenes de compra y de producción que SOMA sugiere y tu equipo aprueba en SOMA llegan a tu ERP, listas para emitir, sin volver a teclearlas | SOMA → tu sistema | <span class="st next">En construcción</span> |
 
 !!! note "Escritura en tu sistema (grupo 3)"
@@ -90,8 +90,10 @@ cuadra y guarda solo lo que cambió.
 
 Solo lo que la planificación necesita:
 
-- **Ventas**: por día, ubicación y producto, con las devoluciones aparte. Opcionalmente, por
-  cliente y vendedor.
+- **Ventas**: por día, ubicación y producto, con las devoluciones aparte.
+- **Ventas por cliente**, en empresas que planifican por cliente: el cliente y el vendedor de cada
+  línea. Con ellas SOMA reparte el pronóstico de cada almacén entre sus clientes. Ver
+  [ventas por cliente](guia/v1.md#ventas-por-cliente).
 - **Cantidades** en la unidad en que se planifica y, si tu empresa la lleva, también en galones
   o kilos.
 - **Inventario**: lo disponible en cada ubicación a la fecha de corte.

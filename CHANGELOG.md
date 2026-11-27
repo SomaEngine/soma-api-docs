@@ -11,6 +11,14 @@ mismas notas.
 
 ## v1.0.0-draft · 2026-11-27
 
+**Ventas por cliente** · solo documentación
+
+- Qué hace SOMA con el cliente: reparte el pronóstico de cada almacén entre sus clientes según la
+  venta de las últimas 52 semanas (antes decía "en preparación").
+- `unmatched.customers` y `unmatched.lines_without_customer` documentados.
+- El maestro de clientes (almacén, grupo, segmento, región) en el grupo de datos maestros.
+- Integración por consulta: el endpoint de ventas incluye cliente y vendedor si se tienen.
+
 **Portada sin texto comercial** · solo documentación
 
 - Se quitan el subtítulo comercial y la sección "Qué gana tu empresa".
