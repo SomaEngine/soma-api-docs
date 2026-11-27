@@ -1076,7 +1076,7 @@
       },
       "PurchaseOrderLine": {
         "additionalProperties": false,
-        "description": "Línea de OC abierta (§4.4). Borradores, canceladas y anuladas no se envían.\n\nIdentidad: (ubicación, po_number, line_ref, sku). Una clave repetida en el lote **no** se\nsuma: la segunda línea va a cuarentena con `duplicate_key`.",
+        "description": "Línea de OC abierta (§4.4). Borradores, canceladas y anuladas no se envían.\n\nSolo cuentan las líneas con saldo: una con saldo 0 se descarta (se cuenta, no va a\ncuarentena) — ya se recibió completa.\nIdentidad: (ubicación, po_number, line_ref, sku). Una clave repetida en el lote **no** se\nsuma: la segunda línea va a cuarentena con `duplicate_key`.",
         "properties": {
           "expected_date": {
             "format": "date",
@@ -1115,8 +1115,8 @@
             "type": "string"
           },
           "quantity_pending": {
-            "description": "Pedido − recibido",
-            "exclusiveMinimum": 0.0,
+            "description": "Pedido − recibido. 0 = se descarta",
+            "minimum": 0.0,
             "title": "Quantity Pending",
             "type": "number"
           },

@@ -9,6 +9,18 @@ Cada cambio del contrato de la API de SOMA, con su fecha y su tipo:
 Cada versión tiene su [release](https://github.com/SomaEngine/soma-api-docs/releases) con estas
 mismas notas.
 
+## v1.0.0-draft · 2026-11-27
+
+**Órdenes de compra en pruebas** · compatible
+
+- Los lotes de órdenes de compra (`purchase_orders`) funcionan en el ambiente de pruebas: envío,
+  `dry-run`, `commit`, revisión. Antes la ruta respondía `501`.
+- `quantity_pending` acepta `0`: la línea se descarta sin error y se cuenta en
+  `lines_discarded`, igual que en las órdenes de producción.
+- Un `supplier_code` que no está en el maestro de proveedores se guarda igual y se cuenta en
+  `unmatched.suppliers`.
+- Guía de integración por consulta: qué va en el endpoint de órdenes de compra.
+
 ## v1.0.0-draft · 2026-11-20
 
 **Guía**

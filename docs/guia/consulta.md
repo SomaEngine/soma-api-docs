@@ -82,7 +82,7 @@ Las rutas son una sugerencia: los nombres finales se acuerdan en la puesta en ma
 | <span class="method m-get">GET</span>`/soma/sales` | `date_from`, `date_to`, `location` (opcional), `cursor` | Ventas y devoluciones del rango, por día |
 | <span class="method m-get">GET</span>`/soma/inventory` | `location` (opcional), `cursor` | La foto del disponible en este momento |
 | <span class="method m-get">GET</span>`/soma/production_orders` | `location` (opcional), `cursor` | Órdenes de producción abiertas con saldo |
-| <span class="method m-get">GET</span>`/soma/purchase_orders` | `location` (opcional), `cursor` | Órdenes de compra abiertas, si aplica |
+| <span class="method m-get">GET</span>`/soma/purchase_orders` | `location` (opcional), `cursor` | Órdenes de compra abiertas con saldo pendiente |
 
 Sin `location`, el endpoint devuelve todas las ubicaciones. Si un mismo servicio atiende a
 varias empresas en SOMA, cada ubicación pertenece a una sola, y el conector reparte las líneas
@@ -156,6 +156,16 @@ Authorization: Bearer ••••••••
 - Todos los productos con existencia de cada ubicación, sumando los almacenes que la componen.
 - Para productos que vencen: una línea por lote con su `exp_date`. Si tu sistema guarda la fecha
   de elaboración, envía el vencimiento ya calculado.
+
+**Órdenes de compra**
+
+- Todas las líneas de OC abiertas con saldo pendiente mayor que cero, por ubicación destino. Las
+  recepciones parciales rebajan el saldo.
+- Una línea por línea de la orden (`po_number` + `line_ref`), con su fecha de llegada esperada
+  actualizada si el proveedor se atrasa.
+- Sin borradores, canceladas ni anuladas. Las órdenes abiertas hace mucho que ya no van a llegar
+  se filtran en tu endpoint; si no, entran al plan como compra por llegar.
+- SOMA las consulta en el mismo corte que las ventas y el inventario.
 
 **Órdenes de producción**
 
