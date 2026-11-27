@@ -52,25 +52,36 @@ flowchart LR
     BD["Base de datos / POS"]
     XL["Archivos"]
   end
-  C["Conector de tu empresa<br/>lee · traduce · revisa"]
+  C["Conector de tu empresa<br/>lee · traduce · revisa · entrega"]
   subgraph S["SOMA"]
     API["API de SOMA /v1"]
     REV["Validación y revisión de datos"]
-    PLAN["Pronóstico y reposición"]
+    PLAN["Pronóstico, reposición y materiales"]
+    APR["Órdenes sugeridas<br/>aprobadas por tu equipo"]
   end
   ERP --> C
   BD --> C
   XL --> C
-  C -- "lotes, cifrado" --> API --> REV --> PLAN
+  C -- "1 · Datos operacionales" --> API
+  C -. "2 · Datos maestros" .-> API
+  API --> REV --> PLAN --> APR
+  APR -. "3 · Órdenes aprobadas" .-> C
+  C -. "escribe la orden" .-> ERP
 ```
+
+Línea continua: en pruebas. Línea punteada: en construcción. Los números son los
+[grupos de API](#grupos).
 
 **Tus sistemas** siguen siendo la fuente de verdad. Para los datos, SOMA solo lee, con un
 usuario de solo lectura; nada cambia en ellos. La única escritura es la del
 [grupo 3](#grupos), cuando se active, y solo con órdenes aprobadas por tu equipo.
 
 **El conector** es lo único que conoce tu sistema y lo traduce al formato de SOMA: unidades,
-formatos numéricos, códigos propios. Comprueba que leyó todo antes de enviar. Si tu equipo elige
-el envío directo, su programa cumple este mismo papel.
+formatos numéricos, códigos propios. Comprueba que leyó todo antes de enviar. Los datos maestros
+(grupo 2) viajan por el mismo camino que los operacionales, con la consulta semanal o cuando tu
+equipo lo pida. En sentido contrario (grupo 3), el conector lleva a tu ERP las órdenes que tu
+equipo aprobó en SOMA, traducidas al formato de tu sistema; también puede ser tu sistema el que
+las consulte en SOMA. Si tu equipo elige el envío directo, su programa cumple este mismo papel.
 
 **La API de SOMA** es una sola para todos los clientes. Revisa cada envío, avisa lo que no
 cuadra y guarda solo lo que cambió.
