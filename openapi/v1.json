@@ -253,7 +253,7 @@
                 "type": "null"
               }
             ],
-            "description": "Códigos sin ficha: SKUs y ubicaciones desconocidas. Se guardan igual; una ubicación desconocida retiene el lote (unknown_location) hasta la revisión",
+            "description": "Códigos sin ficha: skus, locations (retienen el lote) y, con ventas por cliente, customers y lines_without_customer. customer_detail_ignored: líneas con cliente en una empresa sin ventas por cliente (el cliente se descartó)",
             "title": "Unmatched"
           }
         },
@@ -457,7 +457,7 @@
                 "type": "null"
               }
             ],
-            "description": "Códigos sin ficha: skus (se cargan igual) y locations (retienen el lote)",
+            "description": "Códigos sin ficha: skus, locations (retienen el lote) y, con ventas por cliente, customers y lines_without_customer. customer_detail_ignored: líneas con cliente en una empresa sin ventas por cliente (el cliente se descartó)",
             "title": "Unmatched"
           },
           "would_status": {
