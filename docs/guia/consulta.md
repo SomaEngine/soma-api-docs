@@ -116,6 +116,37 @@ Authorization: Bearer ••••••••
 }
 ```
 
+Las fotos (inventario y órdenes) llevan `as_of` en lugar del rango de fechas. Por ejemplo, las
+órdenes de compra abiertas:
+
+```http
+GET /soma/purchase_orders
+Authorization: Bearer ••••••••
+```
+
+```json
+{
+  "entity": "purchase_orders",
+  "extracted_at": "2026-11-30T04:00:05-04:00",
+  "as_of": "2026-11-30",
+  "total_lines": 2,
+  "partition_counts": [ { "location": "CD01", "lines": 2 } ],
+  "lines": [
+    { "location": "CD01", "po_number": "OC-4500123", "line_ref": "10", "sku": "FRA-AZ-M",
+      "supplier_code": "PROV-17", "quantity_pending": 1200, "expected_date": "2026-12-14",
+      "order_date": "2026-10-28" },
+    { "location": "CD01", "po_number": "OC-4500123", "line_ref": "20", "sku": "FRA-RJ-M",
+      "supplier_code": "PROV-17", "quantity_pending": 50, "uom": "DOC", "expected_date": "2026-12-14",
+      "order_date": "2026-10-28" }
+  ],
+  "next_cursor": null
+}
+```
+
+Una línea por línea de la orden, con su saldo pendiente (pedido menos recibido). Las líneas ya
+recibidas completas no se envían. Si la cantidad viene en otra unidad (aquí docenas), `uom` lo dice
+y SOMA la convierte.
+
 | Campo | | Notas |
 |---|---|---|
 | `entity` | obligatorio | `sales`, `inventory`, `production_orders` o `purchase_orders` |
