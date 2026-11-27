@@ -15,6 +15,24 @@ de esa semana.
     frescura por ubicación.
     Ver [la guía técnica](guia/v1.md#estado) para el detalle por ruta.
 
+## Grupos de API { #grupos }
+
+La API de SOMA se organiza en tres grupos. Los tres usan la misma clave por empresa, el mismo
+ambiente de pruebas y las mismas reglas de versión.
+
+| Grupo | Qué hace | Sentido | Estado |
+|---|---|---|---|
+| **1. Datos operacionales** | Ventas, inventario, órdenes de compra en tránsito y órdenes de producción en curso. Es lo que alimenta el plan de cada semana. [Guía técnica](guia/v1.md) | Tu sistema → SOMA | <span class="st ok">En pruebas</span> |
+| **2. Datos maestros** | Productos, fichas por ubicación (costos, precios, tiempos de entrega), unidades, clientes y proveedores. Se actualizan con cada consulta semanal o cuando tu equipo lo pida, y un producto nuevo llega con su ficha sin esperar una planilla | Tu sistema → SOMA | <span class="st next">En construcción</span> |
+| **3. Órdenes sugeridas y aprobadas** | Las órdenes de compra y de producción que SOMA sugiere y tu equipo aprueba en SOMA llegan a tu ERP, listas para emitir, sin volver a teclearlas | SOMA → tu sistema | <span class="st next">En construcción</span> |
+
+!!! note "Escritura en tu sistema (grupo 3)"
+    Los grupos 1 y 2 solo leen de tus sistemas. El grupo 3 es el único que escribe, y solo
+    lo que una persona aprobó en SOMA. Se acuerda con tu equipo de sistemas cómo llega a tu ERP:
+    un endpoint de tu sistema que recibe la orden, o una consulta de tu sistema a SOMA que la
+    recoge. Cada orden lleva una referencia de SOMA (`soma_ref`), que vuelve con las órdenes en
+    tránsito del grupo 1 para que no se cuente dos veces.
+
 ## Qué gana tu empresa
 
 | | |
@@ -56,8 +74,9 @@ flowchart LR
   C -- "lotes, cifrado" --> API --> REV --> PLAN
 ```
 
-**Tus sistemas** siguen siendo la fuente de verdad. SOMA solo lee, con un usuario de solo
-lectura; nada cambia en ellos.
+**Tus sistemas** siguen siendo la fuente de verdad. Para los datos, SOMA solo lee, con un
+usuario de solo lectura; nada cambia en ellos. La única escritura es la del
+[grupo 3](#grupos), cuando se active, y solo con órdenes aprobadas por tu equipo.
 
 **El conector** es lo único que conoce tu sistema y lo traduce al formato de SOMA: unidades,
 formatos numéricos, códigos propios. Comprueba que leyó todo antes de enviar. Si tu equipo elige

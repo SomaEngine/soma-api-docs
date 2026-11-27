@@ -11,6 +11,11 @@ mismas notas.
 
 ## v1.0.0-draft · 2026-11-27
 
+**Grupos de API** · solo documentación
+
+- La portada muestra los tres grupos de la API: datos operacionales (en pruebas), datos maestros
+  y órdenes sugeridas y aprobadas hacia el ERP (los dos en construcción).
+
 **Órdenes de compra en pruebas** · compatible
 
 - Los lotes de órdenes de compra (`purchase_orders`) funcionan en el ambiente de pruebas: envío,
