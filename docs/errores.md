@@ -27,6 +27,7 @@ encabezado.
 |---|---|---|---|
 | `unauthorized` | 401 | Sin clave, clave inválida o revocada | Para y avisa. No reintenta |
 | `forbidden_scope` | 403 | La clave no tiene el alcance de esa entidad | Para y avisa |
+| `company_inactive` | 403 | La clave es válida, pero la empresa está inactiva en SOMA | Para y avisa. No reintenta |
 | `rate_limited` | 429 | Más de 60 requests por minuto por clave | Espera `Retry-After` y reintenta |
 | `validation_error` | 422 | El encabezado del lote o de la parte no cumple el contrato (nunca por una línea) | Corrige el conector |
 | `payload_too_large` | 413 | Parte con más de 10.000 líneas o más de 5 MB | Partes más chicas |
@@ -50,7 +51,7 @@ Al validar, el lote puede quedar **rechazado** (se conservan los datos anteriore
 | `batch_quarantine_exceeded` | rechazado | Cuarentena por encima del tope de la empresa (1% inicial) |
 | `value_basis_mismatch` | rechazado | `value_basis` del lote distinto al de la empresa |
 | `value_basis_undeclared` | rechazado | Ni la empresa ni el lote dicen si el valor es bruto o neto. El primer lote que lo declara lo fija |
-| `location_declared_without_lines` | rechazado | Inventario, OC u OP: ubicación declarada sin líneas y fuera de `empty_locations` |
+| `location_declared_without_lines` | rechazado | Inventario, OC, OP o despachos: ubicación declarada sin líneas y fuera de `empty_locations` |
 | `as_of_in_future` | rechazado | Fecha de corte posterior a hoy |
 | `batch_discarded` | rechazado | Un lote retenido que la empresa descartó en la revisión de datos, o que reemplazó un lote más nuevo que cubre su alcance |
 | `deletion_guard_tripped` | retenido | La diferencia borraría más que el umbral de la empresa |
@@ -75,4 +76,4 @@ No cambian el status HTTP. Van en `quarantine_sample` con `line`, `part`, `field
 | `field_not_allowed` | Un campo que no existe (`qty`), o `original_sale_date` en una venta |
 | `date_order` | `original_sale_date` posterior a `date` |
 | `unknown_uom` | `uom` sin conversión definida para ese SKU |
-| `duplicate_key` | OC u OP con la misma clave dos veces en el lote (la segunda va a cuarentena) |
+| `duplicate_key` | OC, OP o despacho con la misma clave dos veces en el lote (la segunda va a cuarentena) |

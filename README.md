@@ -4,8 +4,8 @@ Documentación pública de la API de [SOMA Engine](https://somaengine.co), la pl
 planificación de la cadena de suministro (pronóstico de demanda, reposición y S&OP).
 
 La API permite que el sistema de una empresa (su ERP, su punto de venta o un conector) envíe a
-SOMA sus datos operacionales: **ventas, inventario, órdenes de compra en tránsito y órdenes de
-producción en curso**. Es la misma para todos los clientes.
+SOMA sus datos operacionales: **ventas, inventario, órdenes de compra en tránsito, órdenes de
+producción en curso y despachos entre ubicaciones**. Es la misma para todos los clientes.
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@ producción en curso**. Es la misma para todos los clientes.
 ## Estado
 
 Versión **`1.0.0-draft`**: el contrato está publicado y el envío de ventas funciona de punta a
-punta en el ambiente de pruebas: lote, `dry-run`, `commit`, revisión y frescura por ubicación. Inventario y órdenes de producción también, desde el 18-nov-2026, y órdenes de compra desde el 27-nov-2026. El contrato puede recibir ajustes hasta la versión `1.0.0`; cada cambio
+punta en el ambiente de pruebas: lote, `dry-run`, `commit`, revisión y frescura por ubicación. Inventario y órdenes de producción también, desde el 18-nov-2026, órdenes de compra desde el 27-nov-2026 y despachos entre ubicaciones desde el 28-dic-2026. El contrato puede recibir ajustes hasta la versión `1.0.0`; cada cambio
 queda en el changelog y en su release.
 
 Para recibir un aviso con cada versión nueva: **Watch → Custom → Releases** en este repositorio.

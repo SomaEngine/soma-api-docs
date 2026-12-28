@@ -9,7 +9,8 @@ campo y código está en la [guía técnica v1](guia/v1.md).
 
 !!! info "Estado"
     El envío de ventas, inventario, órdenes de producción y órdenes de compra funciona de punta a
-    punta en el ambiente de pruebas desde noviembre de 2026: envío, revisión, aplicación y
+    punta en el ambiente de pruebas desde noviembre de 2026, y el de despachos entre ubicaciones
+    desde el 28 de diciembre: envío, revisión, aplicación y
     frescura por ubicación.
     Ver [la guía técnica](guia/v1.md#estado) para el detalle por ruta.
 
@@ -20,7 +21,7 @@ ambiente de pruebas y las mismas reglas de versión.
 
 | Grupo | Qué hace | Sentido | Estado |
 |---|---|---|---|
-| **1. Datos operacionales** | Ventas (con su cliente y vendedor, en empresas que planifican por cliente), inventario, órdenes de compra en tránsito y órdenes de producción en curso. Es lo que alimenta el plan de cada semana. [Guía técnica](guia/v1.md) | Tu sistema → SOMA | <span class="st ok">En pruebas</span> |
+| **1. Datos operacionales** | Ventas (con su cliente y vendedor, en empresas que planifican por cliente), inventario, órdenes de compra en tránsito, órdenes de producción en curso y despachos entre ubicaciones. Es lo que alimenta el plan de cada semana. [Guía técnica](guia/v1.md) | Tu sistema → SOMA | <span class="st ok">En pruebas</span> |
 | **2. Datos maestros** | Productos, fichas por ubicación (costos, precios, tiempos de entrega), unidades, proveedores y clientes (almacén que los atiende, grupo, segmento, región). Se actualizan con cada consulta semanal o cuando tu equipo lo pida, y un producto nuevo llega con su ficha sin esperar una planilla | Tu sistema → SOMA | <span class="st next">En construcción</span> |
 | **3. Órdenes sugeridas y aprobadas** | Las órdenes de compra y de producción que SOMA sugiere y tu equipo aprueba en SOMA llegan a tu ERP, listas para emitir, sin volver a teclearlas | SOMA → tu sistema | <span class="st next">En construcción</span> |
 

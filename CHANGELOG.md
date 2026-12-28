@@ -9,6 +9,25 @@ Cada cambio del contrato de la API de SOMA, con su fecha y su tipo:
 Cada versión tiene su [release](https://github.com/SomaEngine/soma-api-docs/releases) con estas
 mismas notas.
 
+## v1.0.0-draft · 2026-12-28
+
+**Despachos entre ubicaciones** · compatible
+
+- Entidad nueva `transfer_orders`: lo que va en camino del centro de distribución a una tienda, entre
+  tiendas o entre almacenes. Alcance de clave nuevo: `ingest:transfer_orders`. Ver
+  [la guía](guia/v1.md#despachos).
+- SOMA los recibe y los guarda. El plan de reposición todavía no los descuenta.
+- Guía de integración por consulta: endpoint `/soma/transfer_orders`.
+
+**Nombre y clase del artículo** · compatible · desde el 16 de diciembre
+
+- `product_name` e `item_class` (`final`, `intermediate`, `material`) opcionales en todas las líneas.
+
+**Empresa inactiva** · compatible · desde el 30 de noviembre
+
+- Código `company_inactive` (403): la clave es válida, pero la empresa está inactiva en SOMA. El
+  conector debe parar y avisar, sin reintentar.
+
 ## v1.0.0-draft · 2026-11-27
 
 **Ventas por cliente** · solo documentación
