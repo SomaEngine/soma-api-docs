@@ -478,7 +478,8 @@
           "sales",
           "inventory",
           "purchase_orders",
-          "production_orders"
+          "production_orders",
+          "transfer_orders"
         ],
         "title": "Entity",
         "type": "string"
@@ -487,6 +488,7 @@
         "enum": [
           "unauthorized",
           "forbidden_scope",
+          "company_inactive",
           "rate_limited",
           "validation_error",
           "payload_too_large",
@@ -608,6 +610,23 @@
             "description": "Vencimiento. Vacío = no vence",
             "title": "Exp Date"
           },
+          "item_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "final",
+                  "intermediate",
+                  "material"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clase del artículo en el ERP: terminado, intermedio o insumo",
+            "title": "Item Class"
+          },
           "location": {
             "maxLength": 100,
             "minLength": 1,
@@ -626,6 +645,19 @@
             ],
             "description": "Opcional. Para filtrar a futuro; lo que importa es exp_date",
             "title": "Lot"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nombre del artículo en el ERP",
+            "title": "Product Name"
           },
           "quantity_on_hand": {
             "minimum": 0.0,
@@ -734,7 +766,7 @@
         "additionalProperties": false,
         "properties": {
           "lines": {
-            "description": "Líneas de la entidad del lote (SalesLine, InventoryLine, PurchaseOrderLine o ProductionOrderLine). Se validan una por una: una línea mala va a cuarentena",
+            "description": "Líneas de la entidad del lote (SalesLine, InventoryLine, PurchaseOrderLine, ProductionOrderLine o TransferOrderLine). Se validan una por una: una línea mala va a cuarentena",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -895,6 +927,23 @@
             "title": "Expected Completion Date",
             "type": "string"
           },
+          "item_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "final",
+                  "intermediate",
+                  "material"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clase del artículo en el ERP: terminado, intermedio o insumo",
+            "title": "Item Class"
+          },
           "location": {
             "description": "Planta",
             "maxLength": 100,
@@ -907,6 +956,19 @@
             "minLength": 1,
             "title": "Order Ref",
             "type": "string"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nombre del artículo en el ERP",
+            "title": "Product Name"
           },
           "quantity_pending": {
             "description": "Saldo: planificado − producido. 0 = se descarta",
@@ -1083,6 +1145,23 @@
             "title": "Expected Date",
             "type": "string"
           },
+          "item_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "final",
+                  "intermediate",
+                  "material"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clase del artículo en el ERP: terminado, intermedio o insumo",
+            "title": "Item Class"
+          },
           "line_ref": {
             "maxLength": 100,
             "minLength": 1,
@@ -1113,6 +1192,19 @@
             "minLength": 1,
             "title": "Po Number",
             "type": "string"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nombre del artículo en el ERP",
+            "title": "Product Name"
           },
           "quantity_pending": {
             "description": "Pedido − recibido. 0 = se descarta",
@@ -1445,6 +1537,23 @@
             ],
             "title": "Document Ref"
           },
+          "item_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "final",
+                  "intermediate",
+                  "material"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clase del artículo en el ERP: terminado, intermedio o insumo",
+            "title": "Item Class"
+          },
           "location": {
             "description": "location_code o client_code de SOMA",
             "maxLength": 100,
@@ -1497,6 +1606,19 @@
             ],
             "description": "Solo en return: fecha de la venta que se devuelve",
             "title": "Original Sale Date"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nombre del artículo en el ERP",
+            "title": "Product Name"
           },
           "quantity": {
             "description": "Siempre > 0; la devolución se indica con movement",
@@ -1725,6 +1847,227 @@
         "title": "SourceHealth",
         "type": "object"
       },
+      "TransferOrderLine": {
+        "additionalProperties": false,
+        "description": "Línea de un despacho abierto entre dos ubicaciones de la empresa: del centro de distribución a\nuna tienda, entre tiendas o entre almacenes. Lo que se le compra a un proveedor externo va en\npurchase_orders; un mismo movimiento nunca va en las dos.\n\nSolo lo que **ya salió del disponible del origen y todavía no entra en el del destino**: si sigue\nen `quantity_on_hand` de cualquiera de los dos, se contaría dos veces. Una línea con saldo 0 se\ndescarta (se cuenta, no va a cuarentena).\nIdentidad: (ubicación, transfer_ref, line_ref, from_location, sku). Clave repetida →\n`duplicate_key`, no se suma. El alcance del lote son las ubicaciones **destino**.",
+        "properties": {
+          "expected_date": {
+            "description": "Llegada estimada al destino. Actualizarla si se atrasa",
+            "format": "date",
+            "title": "Expected Date",
+            "type": "string"
+          },
+          "from_location": {
+            "description": "Ubicación origen, distinta del destino",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "From Location",
+            "type": "string"
+          },
+          "item_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "final",
+                  "intermediate",
+                  "material"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clase del artículo en el ERP: terminado, intermedio o insumo",
+            "title": "Item Class"
+          },
+          "line_ref": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Line Ref",
+            "type": "string"
+          },
+          "location": {
+            "description": "Ubicación destino",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
+          "product_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nombre del artículo en el ERP",
+            "title": "Product Name"
+          },
+          "quantity_pending": {
+            "description": "Despachado − recibido. 0 = se descarta",
+            "minimum": 0.0,
+            "title": "Quantity Pending",
+            "type": "number"
+          },
+          "ship_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fecha en que salió del origen",
+            "title": "Ship Date"
+          },
+          "sku": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Sku",
+            "type": "string"
+          },
+          "soma_ref": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Referencia a la sugerencia de SOMA que originó el despacho",
+            "title": "Soma Ref"
+          },
+          "status": {
+            "description": "picked = preparado, aún en el origen; in_transit = ya salió",
+            "enum": [
+              "picked",
+              "in_transit"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "transfer_ref": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Transfer Ref",
+            "type": "string"
+          },
+          "uom": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "pattern": "^[A-Z0-9_]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unidad de la cantidad. Omitida = unidad base del SKU. Una unidad sin conversión para ese SKU va a cuarentena (unknown_uom).",
+            "title": "Uom"
+          }
+        },
+        "required": [
+          "location",
+          "from_location",
+          "transfer_ref",
+          "line_ref",
+          "sku",
+          "quantity_pending",
+          "expected_date",
+          "status"
+        ],
+        "title": "TransferOrderLine",
+        "type": "object"
+      },
+      "TransferOrdersBatch": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "description": "Lo genera el cliente. Reenviar el mismo lote no duplica",
+            "maxLength": 100,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "extracted_at": {
+            "description": "Cuándo se leyó la fuente, con zona horaria. Un lote más viejo que el último aplicado sobre el mismo alcance se rechaza (batch_stale)",
+            "format": "date-time",
+            "title": "Extracted At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TransferOrderLine"
+            },
+            "maxItems": 10000,
+            "title": "Lines",
+            "type": "array"
+          },
+          "partition_counts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PartitionCount"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partition Counts"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalesScope"
+              },
+              {
+                "$ref": "#/components/schemas/SnapshotScope"
+              }
+            ],
+            "title": "Scope"
+          },
+          "source_system": {
+            "description": "Texto libre para trazabilidad, p. ej. 'ERP · ventas diarias'",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Source System",
+            "type": "string"
+          },
+          "value_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValueBasis"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Solo ventas. Bruto o neto lo decide la empresa una vez y no cambia: el primer lote que lo declara lo fija si la empresa no lo tenía; después, uno distinto → value_basis_mismatch. Sin declarar en ningún lado → value_basis_undeclared"
+          }
+        },
+        "required": [
+          "batch_id",
+          "source_system",
+          "extracted_at",
+          "scope",
+          "lines"
+        ],
+        "title": "TransferOrdersBatch",
+        "type": "object"
+      },
       "UomConversion": {
         "properties": {
           "factor": {
@@ -1775,7 +2118,7 @@
     }
   },
   "info": {
-    "description": "API pública de SOMA para integrar datos operacionales (ventas, inventario, órdenes de compra y de producción).",
+    "description": "API pública de SOMA para integrar datos operacionales (ventas, inventario, órdenes de compra, de producción y despachos entre ubicaciones).",
     "title": "SOMA API",
     "version": "1.0.0-draft"
   },
@@ -3165,6 +3508,139 @@
           }
         ],
         "summary": "Atajo de una llamada: lote chico de sales",
+        "tags": [
+          "ingest"
+        ]
+      }
+    },
+    "/v1/ingest/transfer_orders": {
+      "post": {
+        "operationId": "ingest_transfer_orders_v1_ingest_transfer_orders_post",
+        "parameters": [
+          {
+            "description": "Identifica al conector y su versión, p. ej. `acme-erp/1.4.0`",
+            "in": "header",
+            "name": "SOMA-Connector",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Identifica al conector y su versión, p. ej. `acme-erp/1.4.0`",
+              "title": "Soma-Connector"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferOrdersBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Sin clave o clave inválida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "La clave no tiene ese alcance"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Conflicto con el estado del lote"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Parte demasiado grande"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "El encabezado no cumple el contrato"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Límite de requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "La base no acepta escrituras por un momento (Retry-After)"
+          }
+        },
+        "security": [
+          {
+            "SomaApiKey": []
+          }
+        ],
+        "summary": "Atajo de una llamada: lote chico de transfer_orders",
         "tags": [
           "ingest"
         ]

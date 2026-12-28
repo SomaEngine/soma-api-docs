@@ -83,6 +83,7 @@ Las rutas son una sugerencia: los nombres finales se acuerdan en la puesta en ma
 | <span class="method m-get">GET</span>`/soma/inventory` | `location` (opcional), `cursor` | La foto del disponible en este momento |
 | <span class="method m-get">GET</span>`/soma/production_orders` | `location` (opcional), `cursor` | Órdenes de producción abiertas con saldo |
 | <span class="method m-get">GET</span>`/soma/purchase_orders` | `location` (opcional), `cursor` | Órdenes de compra abiertas con saldo pendiente |
+| <span class="method m-get">GET</span>`/soma/transfer_orders` | `location` (opcional), `cursor` | Despachos abiertos hacia tiendas y almacenes |
 
 Sin `location`, el endpoint devuelve todas las ubicaciones. Si un mismo servicio atiende a
 varias empresas en SOMA, cada ubicación pertenece a una sola, y el conector reparte las líneas
@@ -149,7 +150,7 @@ y SOMA la convierte.
 
 | Campo | | Notas |
 |---|---|---|
-| `entity` | obligatorio | `sales`, `inventory`, `production_orders` o `purchase_orders` |
+| `entity` | obligatorio | `sales`, `inventory`, `production_orders`, `purchase_orders` o `transfer_orders` |
 | `extracted_at` | obligatorio | Cuándo se leyó la base, con zona horaria |
 | `date_from`, `date_to` | ventas | El rango que se pidió |
 | `as_of` | inventario y órdenes | Fecha de corte de la foto |
@@ -207,6 +208,14 @@ y SOMA la convierte.
 - La fecha estimada de disponibilidad, actualizada cuando la orden se atrasa.
 - Las órdenes abiertas hace mucho que ya no van a producirse se filtran en tu endpoint. Si no,
   entran al plan como producción por llegar.
+
+**Despachos entre ubicaciones**
+
+- Todos los despachos abiertos hacia cada tienda o almacén: lo preparado y lo que está en camino, sin
+  recibir. `location` es el destino y `from_location` el origen.
+- Una línea por línea del despacho, con su llegada estimada. Las recepciones parciales rebajan el saldo.
+- Lo despachado ya no aparece en el inventario del origen, ni todavía en el del destino. Ver
+  [despachos](v1.md#despachos).
 
 **En todas**
 
